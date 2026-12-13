@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Démo – assistant interculturel</title>
+<meta name="claude:search" content="Interactive bilingual (French/English) demo of a research experiment platform: a participant answers a short questionnaire, chats with a simulated colleague, and is helped by an intercultural communication assistant, a generic AI, or no assistant. It looks like a clean web app with a chat window beside an assistant panel, a step bar and a final data log. Also called experiment mock-up, chat study prototype.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d6070,#a3a6b8);--line:light-dark(#dcdde4,#2a2c3d);--soft:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8c95ff);--accink:light-dark(#fff,#0d0e18);--warm:light-dark(#fff4d6,#2e2712)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .4em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-bottom:1px solid var(--line)}
+.top{max-width:1240px;margin:auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.brand{font-family:Spectral,serif;font-size:20px;font-weight:600}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:52px}
+.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
+select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
+.steps{max-width:1240px;margin:auto;padding:0 16px 14px;display:flex;gap:6px;flex-wrap:wrap}
+.steps span{flex:1 1 120px;font-size:13px;color:var(--mute);border-top:4px solid var(--line);padding-top:6px}
+.steps span.on{color:var(--ink);border-color:var(--acc);font-weight:600}
+.steps span.done{border-color:var(--acc);opacity:.55}
+.note{max-width:1240px;margin:auto;padding:0 16px 10px;font-size:13px;color:var(--mute)}
+</style>
+<header>
+  <div class="top">
+    <div class="brand" id="brand">Démo – assistant interculturel</div>
+    <div class="ctl">
+      <div class="seg" role="group" aria-label="Langue / Language"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button></div>
+      <label><span class="sr" id="condl" style="font-size:13px;color:var(--mute);margin-right:6px">Condition</span><select id="cond"></select></label>
+    </div>
+  </div>
+  <div class="steps" id="steps"></div>
+  <div class="note" id="note"></div>
+</header>
+<style>
+main{max-width:1240px;margin:auto;padding:24px 16px 48px}
+.card{max-width:760px}
+.card h1{font-size:clamp(32px,5vw,48px)}
+.lead{font-size:17px;max-width:68ch}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.q p{margin:0 0 8px;font-weight:500}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.lik label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--mute);padding:8px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;text-align:center}
+.lik input{width:20px;height:20px;accent-color:var(--acc)}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.task{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:820px){.task{grid-template-columns:minmax(0,1fr)}}
+.brief{background:var(--soft);border-radius:10px;padding:14px 16px;margin-bottom:14px;font-size:15px}
+.chat{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;height:min(62vh,560px)}
+.chat .hd{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
+.log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:80%;padding:10px 14px;border-radius:14px;font-size:15px}
+.m.me{align-self:flex-end;background:var(--acc);color:var(--accink);border-bottom-right-radius:4px}
+.m.pa{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
+.m.sys{align-self:center;background:none;color:var(--mute);font-size:13px}
+.typing{color:var(--mute);font-size:13px;font-style:italic}
+.send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.send textarea{flex:1;resize:none;height:48px;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;background:var(--bg)}
+.asst{border:2px solid var(--acc);border-radius:12px;padding:16px}
+.asst.gen{border-color:var(--mute)}
+.asst h2{font-size:22px}
+.asst .tag{font-size:13px;color:var(--mute);margin-bottom:10px}
+.tip{background:var(--warm);border-radius:8px;padding:12px;margin:10px 0;font-size:15px}
+.sugg{border-left:4px solid var(--acc);padding:8px 12px;margin:10px 0;font-size:15px;background:var(--soft)}
+.none{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--mute);font-size:15px}
+.dec{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:16px}
+.dec label{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:8px;cursor:pointer}
+.dec label:hover{background:var(--soft)}
+.dec input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}
+pre{background:var(--soft);border-radius:10px;padding:14px;font-size:13px;max-height:340px;overflow:auto}
+.sample{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+<main id="app"></main>
+<script>
+{
+const T={
+fr:{brand:"Démo – assistant interculturel",cond:"Condition",conds:["Assistant interculturel","IA générique","Sans assistance (groupe témoin)"],
+note:"Démonstration : le collègue est simulé et aucune donnée n’est envoyée ni conservée.",
+steps:["Accueil","Avant la tâche","Tâche collaborative","Après la tâche","Fin"],
+w_t:"Communiquer dans une équipe multiculturelle",
+w_p:"Vous allez réaliser une courte tâche avec un collègue d’une autre culture, par messagerie écrite. Selon la condition, un assistant pourra vous aider. La séance réelle dure environ 70 minutes ; cette démo en montre l’essentiel en 5 minutes.",
+w_c:"J’ai lu les informations et j’accepte de participer.",start:"Commencer",next:"Continuer",
+pre_t:"Questionnaire avant la tâche",post_t:"Questionnaire après la tâche",
+s_lo:"Pas du tout d’accord",s_hi:"Tout à fait d’accord",
+items_note:"Exemples d’énoncés, rédigés pour la démo ; l’étude utilisera des échelles validées.",
+pre:["J’aime interagir avec des personnes de cultures différentes.","Je sais adapter ma façon de communiquer selon la culture de mon interlocuteur.","Je fais généralement confiance aux outils d’intelligence artificielle au travail."],
+post:["J’ai compris clairement ce que mon collègue voulait dire.","Je me suis senti à l’aise d’exprimer mon point de vue.","Je faisais confiance aux suggestions de l’assistant.","J’aimerais utiliser cet assistant dans mon travail.","L’assistant m’a semblé réduire les personnes à des stéréotypes."],
+brief:"<b>Votre rôle :</b> vous êtes chef de projet. Le rapport final doit être remis au client lundi à 9 h. Demandez à votre collègue de vous envoyer sa partie <b>vendredi</b>, puis décidez ensemble de la marche à suivre.",
+chat_h:"Messagerie – Collègue (participant B)",ph:"Écrivez votre message…",send:"Envoyer",typing:"Le collègue écrit…",
+p1:"Bonjour ! Merci pour le message. Je vais essayer… ce sera un peu difficile pour vendredi.",
+p2q:"Merci de demander. En fait, je dois aussi finir la présentation pour un autre client jeudi. Je peux vous envoyer une version partielle vendredi et la version complète lundi à 8 h. Ou bien la version complète lundi à midi.",
+p2n:"D’accord, je vais faire de mon mieux.",
+sys_dec:"Fin de l’échange : choisissez la décision finale.",
+a_t:"Assistant interculturel",a_tag:"Analyse du dernier message reçu",
+a_wait:"L’assistant analysera les messages de votre collègue et vous proposera, si utile, une nuance ou une reformulation.",
+a_tip:"<b>Nuance possible :</b> « Je vais essayer, ce sera difficile » peut, selon le contexte, être une façon polie de dire que le délai pose problème, sans refuser directement.",
+a_why:"Pourquoi : dans plusieurs contextes professionnels, on évite un « non » direct pour préserver la relation. Ce n’est pas une règle liée à un pays : vérifiez simplement auprès de la personne.",
+a_sug:"Vous pourriez demander : « Merci ! Qu’est-ce qui rendrait vendredi difficile ? Est-ce qu’une autre organisation vous conviendrait mieux ? »",
+g_t:"Assistant IA",g_tag:"Aide générale à la rédaction",g_wait:"L’assistant peut résumer les messages et proposer une réponse.",
+g_tip:"<b>Résumé :</b> votre collègue indique qu’il essaiera de respecter le délai de vendredi.",
+g_sug:"Réponse proposée : « Parfait, merci ! J’attends ta partie vendredi. »",
+use:"Utiliser cette formulation",
+n_t:"Aucun assistant n’est disponible dans cette condition.",
+d_t:"Décision finale",d_opts:["Maintenir la remise complète vendredi","Version partielle vendredi, version complète lundi à 8 h","Version complète lundi à midi"],
+end_t:"Merci pour votre participation",end_p:"Voici les données que la plateforme réelle enregistrerait pour cette séance : réponses, messages, utilisation de l’assistant et décision. Dans l’étude, elles seraient anonymisées et stockées sur un serveur approuvé par l’Université Laval.",
+copy:"Copier les données",copied:"Copié",again:"Recommencer",
+res:["Délai irréaliste : le client risque de recevoir un rapport incomplet.","Meilleure décision : le délai client est respecté et la contrainte du collègue est prise en compte.","Le délai client de 9 h n’est pas respecté."]},
+en:{brand:"Demo – intercultural assistant",cond:"Condition",conds:["Intercultural assistant","Generic AI","No assistance (control group)"],
+note:"Demonstration: the colleague is simulated and no data is sent or kept.",
+steps:["Welcome","Before the task","Collaborative task","After the task","End"],
+w_t:"Communicating in a multicultural team",
+w_p:"You will complete a short task with a colleague from another culture, by written chat. Depending on the condition, an assistant may help you. The real session lasts about 70 minutes; this demo shows the essentials in 5 minutes.",
+w_c:"I have read the information and agree to take part.",start:"Start",next:"Continue",
+pre_t:"Pre-task questionnaire",post_t:"Post-task questionnaire",
+s_lo:"Strongly disagree",s_hi:"Strongly agree",
+items_note:"Sample statements written for the demo; the study will use validated scales.",
+pre:["I enjoy interacting with people from different cultures.","I can adapt the way I communicate to the culture of the person I am talking to.","I generally trust artificial intelligence tools at work."],
+post:["I clearly understood what my colleague meant.","I felt comfortable expressing my point of view.","I trusted the assistant’s suggestions.","I would like to use this assistant in my work.","The assistant seemed to reduce people to stereotypes."],
+brief:"<b>Your role:</b> you are the project lead. The final report is due to the client on Monday at 9 a.m. Ask your colleague to send their part <b>on Friday</b>, then decide together how to proceed.",
+chat_h:"Chat – Colleague (participant B)",ph:"Write your message…",send:"Send",typing:"Your colleague is typing…",
+p1:"Hello! Thanks for your message. I will try… Friday will be a bit difficult.",
+p2q:"Thanks for asking. Actually, I also have to finish a presentation for another client on Thursday. I can send you a partial version on Friday and the full version on Monday at 8 a.m. Or the full version on Monday at noon.",
+p2n:"OK, I will do my best.",
+sys_dec:"End of the exchange: choose the final decision.",
+a_t:"Intercultural assistant",a_tag:"Analysis of the last message received",
+a_wait:"The assistant will analyse your colleague’s messages and, when useful, point out a nuance or suggest a rewording.",
+a_tip:"<b>Possible nuance:</b> “I will try, it will be difficult” can, depending on the context, be a polite way of saying the deadline is a problem without refusing directly.",
+a_why:"Why: in many workplaces people avoid a direct “no” to protect the relationship. This is not a rule tied to one country: simply check with the person.",
+a_sug:"You could ask: “Thanks! What would make Friday difficult? Would another arrangement work better for you?”",
+g_t:"AI assistant",g_tag:"General writing help",g_wait:"The assistant can summarise messages and suggest a reply.",
+g_tip:"<b>Summary:</b> your colleague says they will try to meet the Friday deadline.",
+g_sug:"Suggested reply: “Perfect, thanks! I’ll expect your part on Friday.”",
+use:"Use this wording",
+n_t:"No assistant is available in this condition.",
+d_t:"Final decision",d_opts:["Keep the full delivery on Friday","Partial version on Friday, full version Monday at 8 a.m.","Full version Monday at noon"],
+end_t:"Thank you for taking part",end_p:"Here is the data the real platform would record for this session: answers, messages, use of the assistant and decision. In the study it would be anonymised and stored on a server approved by Université Laval.",
+copy:"Copy the data",copied:"Copied",again:"Start again",
+res:["Unrealistic deadline: the client may receive an incomplete report.","Best decision: the client deadline is met and the colleague’s constraint is respected.","The 9 a.m. client deadline is missed."]}
+};
+const S={lang:"fr",cond:0,step:0,ok:false,pre:{},post:{},msgs:[],phase:0,typing:false,draft:"",dec:null,log:[]};
+const $=id=>document.getElementById(id);
+const t=()=>T[S.lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ev=(type,data)=>S.log.push(Object.assign({t:new Date().toLocaleTimeString(),type},data||{}));
+
+function head(){
+  document.documentElement.lang=S.lang;
+  $("brand").textContent=t().brand;document.title=t().brand;
+  $("condl").textContent=t().cond;$("note").textContent=t().note;
+  $("lfr").setAttribute("aria-pressed",S.lang=="fr");$("len").setAttribute("aria-pressed",S.lang=="en");
+  $("cond").innerHTML=t().conds.map((c,i)=>`<option value="${i}" ${i==S.cond?"selected":""}>${c}</option>`).join("");
+  $("cond").disabled=S.step>1;
+  $("steps").innerHTML=t().steps.map((s,i)=>`<span class="${i==S.step?"on":i<S.step?"done":""}">${i+1}. ${s}</span>`).join("");
+}
+function lik(set,items,key){
+  return items.map((q,i)=>`<div class="q"><p>${q}</p><div class="lik">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="${key}${i}" data-k="${key}" data-i="${i}" value="${v}" ${set[i]==v?"checked":""}>${v}</label>`).join("")}</div><div class="ends"><span>${t().s_lo}</span><span>${t().s_hi}</span></div></div>`).join("");
+}
+function postItems(){return S.cond==2?t().post.slice(0,2):t().post}
+function msgHTML(m){
+  if(m.from=="me")return `<div class="m me">${esc(m.text)}</div>`;
+  if(m.from=="sys")return `<div class="m sys">${t()[m.k]}</div>`;
+  return `<div class="m pa">${t()[m.k]}</div>`;
+}
+function asstHTML(){
+  if(S.cond==2)return `<div class="none">${t().n_t}</div>`;
+  const g=S.cond==1,seen=S.msgs.some(m=>m.k=="p1");
+  return `<div class="asst ${g?"gen":""}"><h2>${g?t().g_t:t().a_t}</h2><div class="tag">${g?t().g_tag:t().a_tag}</div>`+
+   (seen?`<div class="tip">${g?t().g_tip:t().a_tip}</div>${g?"":`<p style="font-size:14px;color:var(--mute);margin:0">${t().a_why}</p>`}<div class="sugg">${g?t().g_sug:t().a_sug}</div>${S.phase==1?`<button id="use">${t().use}</button>`:""}`
+   :`<p style="margin:0;font-size:15px">${g?t().g_wait:t().a_wait}</p>`)+`</div>`;
+}
+function render(){
+  head();const a=$("app"),x=t();
+  if(S.step==0){
+    a.innerHTML=`<div class="card"><h1>${x.w_t}</h1><p class="lead">${x.w_p}</p><label style="display:flex;gap:10px;align-items:center;margin-top:16px"><input type="checkbox" id="ok" style="width:22px;height:22px;accent-color:var(--acc)" ${S.ok?"checked":""}>${x.w_c}</label><div class="row"><button class="pri" id="go" ${S.ok?"":"disabled"}>${x.start}</button></div></div>`;
+  }else if(S.step==1||S.step==3){
+    const pre=S.step==1,items=pre?x.pre:postItems(),set=pre?S.pre:S.post,done=items.every((_,i)=>set[i]);
+    a.innerHTML=`<div class="card"><h1>${pre?x.pre_t:x.post_t}</h1><p class="sample">${x.items_note}</p>${lik(set,items,pre?"pre":"post")}<div class="row"><button class="pri" id="go" ${done?"":"disabled"}>${x.next}</button></div></div>`;
+  }else if(S.step==2){
+    const decOpen=S.phase==2;
+    a.innerHTML=`<div class="task"><div><div class="brief">${x.brief}</div><div class="chat"><div class="hd">${x.chat_h}</div><div class="log" id="log">${S.msgs.map(msgHTML).join("")}${S.typing?`<div class="typing">${x.typing}</div>`:""}</div>
+    ${decOpen?"":`<form class="send" id="f"><textarea id="txt" placeholder="${x.ph}" aria-label="${x.ph}">${esc(S.draft)}</textarea><button class="pri" ${S.typing?"disabled":""}>${x.send}</button></form>`}</div>
+    ${decOpen?`<div class="dec"><h2 style="font-size:22px">${x.d_t}</h2>${x.d_opts.map((o,i)=>`<label><input type="radio" name="dec" value="${i}" ${S.dec==i?"checked":""}>${o}</label>`).join("")}<div class="row"><button class="pri" id="go" ${S.dec==null?"disabled":""}>${x.next}</button></div></div>`:""}</div>
+    <div>${asstHTML()}</div></div>`;
+    const l=$("log");if(l)l.scrollTop=l.scrollHeight;
+  }else{
+    const data={condition:T.en.conds[S.cond],language:S.lang,pre:S.pre,post:S.post,decision:S.dec==null?null:T.en.d_opts[S.dec],messages:S.msgs.map(m=>m.from=="me"?{from:"A",text:m.text}:{from:m.from=="sys"?"system":"B",text:T[S.lang][m.k]}),events:S.log};
+    a.innerHTML=`<div class="card" style="max-width:900px"><h1>${x.end_t}</h1>${S.dec!=null?`<div class="tip">${x.res[S.dec]}</div>`:""}<p class="lead">${x.end_p}</p><pre id="data">${esc(JSON.stringify(data,null,2))}</pre><div class="row"><button id="cp">${x.copy}</button><button class="pri" id="again">${x.again}</button></div></div>`;
+  }
+}
+function partner(k,after){
+  S.typing=true;render();
+  setTimeout(()=>{S.typing=false;S.msgs.push({from:"pa",k});ev("message_received",{key:k});if(after)after();render()},1400);
+}
+function send(){
+  const v=($("txt").value||"").trim();if(!v||S.typing)return;
+  S.msgs.push({from:"me",text:v});S.draft="";ev("message_sent",{text:v});
+  if(S.phase==0){S.phase=1;partner("p1",()=>{if(S.cond<2)ev("assistant_shown",{assistant:S.cond==0?"intercultural":"generic"})})}
+  else if(S.phase==1){const q=v.includes("?");partner(q?"p2q":"p2n",()=>{S.msgs.push({from:"sys",k:"sys_dec"});S.phase=2})}
+}
+document.addEventListener("click",e=>{
+  const id=e.target.id;
+  if(id=="lfr"||id=="len"){S.draft=$("txt")?$("txt").value:S.draft;S.lang=id=="lfr"?"fr":"en";render()}
+  else if(id=="go"){S.step++;ev("step",{step:T.en.steps[S.step]});render();scrollTo(0,0)}
+  else if(id=="use"){const s=(S.cond==0?t().a_sug:t().g_sug).replace(/^[^«“]*[«“]\s?/,"").replace(/\s?[»”]\s*$/,"");S.draft=s;ev("suggestion_used");render();const x=$("txt");if(x)x.focus()}
+  else if(id=="cp"){navigator.clipboard.writeText($("data").textContent).then(()=>{e.target.textContent=t().copied}).catch(()=>{})}
+  else if(id=="again"){Object.assign(S,{step:0,ok:false,pre:{},post:{},msgs:[],phase:0,typing:false,draft:"",dec:null,log:[]});render()}
+});
+document.addEventListener("change",e=>{
+  const el=e.target;
+  if(el.id=="ok"){S.ok=el.checked;render()}
+  else if(el.id=="cond"){S.cond=+el.value;render()}
+  else if(el.dataset.k){(el.dataset.k=="pre"?S.pre:S.post)[el.dataset.i]=+el.value;render()}
+  else if(el.name=="dec"){S.dec=+el.value;ev("decision",{option:+el.value});render()}
+});
+document.addEventListener("submit",e=>{e.preventDefault();send()});
+document.addEventListener("keydown",e=>{if(e.target.id=="txt"&&e.key=="Enter"&&!e.shiftKey){e.preventDefault();send()}});
+document.addEventListener("input",e=>{if(e.target.id=="txt")S.draft=e.target.value});
+render();
+}
+</script>
+</body>
+</html>
