@@ -3,234 +3,392 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Démo – assistant interculturel</title>
-<meta name="claude:search" content="Interactive bilingual (French/English) demo of a research experiment platform: a participant answers a short questionnaire, chats with a simulated colleague, and is helped by an intercultural communication assistant, a generic AI, or no assistant. It looks like a clean web app with a chat window beside an assistant panel, a step bar and a final data log. Also called experiment mock-up, chat study prototype.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<title>Assistant interculturel – démonstration de recherche</title>
+<meta name="claude:search" content="Bilingual (French/English) interactive demo of a doctoral research experiment: a participant picks one of three conditions, answers a short questionnaire, chats with a simulated colleague from another culture while an intercultural AI assistant, a generic AI or no assistant helps, then sees a summary of the session data. Clean editorial web app with a hero, stepper, chat window and assistant side panel. Also called research prototype, experiment mock-up.">
+<meta name="description" content="Démonstration interactive d’une expérimentation doctorale sur la collaboration humain-IA en contexte multiculturel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5d6070,#a3a6b8);--line:light-dark(#dcdde4,#2a2c3d);--soft:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8c95ff);--accink:light-dark(#fff,#0d0e18);--warm:light-dark(#fff4d6,#2e2712)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#585b6b,#a3a6b8);--line:light-dark(#e2e3ea,#262838);--soft:light-dark(#f5f6fa,#151726);--acc:light-dark(#1d2bd8,#8c95ff);--accsoft:light-dark(#eceeff,#1b1e44);--accink:light-dark(#ffffff,#0d0e18);--warm:light-dark(#fff3d1,#30290f);--warmink:light-dark(#5a4300,#f3dc98);--good:light-dark(#0f7b4a,#57d39a);--bad:light-dark(#b42318,#ff8a80);--mid:light-dark(#9a6700,#f5c451);--r:14px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 .4em}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;margin:0 0 .45em;letter-spacing:-.01em}
+a{color:var(--acc)}
 button,select,input,textarea{font:inherit;color:inherit}
-button{min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+button{min-height:44px;padding:0 20px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500;transition:background .15s,border-color .15s,transform .1s}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:active:not(:disabled){transform:translateY(1px)}
 button.pri{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
-button:disabled{opacity:.45;cursor:default}
+button.pri:hover:not(:disabled){filter:brightness(1.08)}
+button:disabled{opacity:.4;cursor:not-allowed}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:20px}
+a.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;background:var(--acc);color:var(--accink);font-weight:600;text-decoration:none}
+a.btn:hover{filter:brightness(1.08)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-header{border-bottom:1px solid var(--line)}
-.top{max-width:1240px;margin:auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.brand{font-family:Spectral,serif;font-size:20px;font-weight:600}
-.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.seg button{border:0;border-radius:0;min-width:52px}
-.seg button[aria-pressed=true]{background:var(--acc);color:var(--accink)}
-select{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:16px}
-.steps{max-width:1240px;margin:auto;padding:0 16px 14px;display:flex;gap:6px;flex-wrap:wrap}
-.steps span{flex:1 1 120px;font-size:13px;color:var(--mute);border-top:4px solid var(--line);padding-top:6px}
-.steps span.on{color:var(--ink);border-color:var(--acc);font-weight:600}
-.steps span.done{border-color:var(--acc);opacity:.55}
-.note{max-width:1240px;margin:auto;padding:0 16px 10px;font-size:13px;color:var(--mute)}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding-block:8px}
+@media(max-width:520px){.logo small{display:none}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:15px}
+.logo i{width:30px;height:30px;border-radius:8px;background:var(--acc);display:grid;place-items:center}
+.logo small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.seg{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.seg button{border:0;min-height:38px;padding:0 14px;border-radius:9px;background:none;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.12);color:var(--acc);font-weight:600}
 </style>
-<header>
-  <div class="top">
-    <div class="brand" id="brand">Démo – assistant interculturel</div>
-    <div class="ctl">
-      <div class="seg" role="group" aria-label="Langue / Language"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button></div>
-      <label><span class="sr" id="condl" style="font-size:13px;color:var(--mute);margin-right:6px">Condition</span><select id="cond"></select></label>
-    </div>
-  </div>
-  <div class="steps" id="steps"></div>
-  <div class="note" id="note"></div>
-</header>
+<header class="bar"><div class="wrap">
+  <div class="logo"><i aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12z"/><path d="M9 11h.01M12 11h.01M15 11h.01"/></svg></i><span><span id="brand">Assistant interculturel</span><small id="brandsub">Démonstration de recherche doctorale</small></span></div>
+  <div class="seg" role="group" aria-label="Langue / Language"><button id="lfr" aria-pressed="true">FR</button><button id="len" aria-pressed="false">EN</button></div>
+</div></header>
+
 <style>
-main{max-width:1240px;margin:auto;padding:24px 16px 48px}
-.card{max-width:760px}
-.card h1{font-size:clamp(32px,5vw,48px)}
-.lead{font-size:17px;max-width:68ch}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.q{border-top:1px solid var(--line);padding:14px 0}
-.q p{margin:0 0 8px;font-weight:500}
-.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.lik label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;color:var(--mute);padding:8px 2px;border:1px solid var(--line);border-radius:8px;cursor:pointer;text-align:center}
-.lik input{width:20px;height:20px;accent-color:var(--acc)}
-.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
-.task{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:820px){.task{grid-template-columns:minmax(0,1fr)}}
-.brief{background:var(--soft);border-radius:10px;padding:14px 16px;margin-bottom:14px;font-size:15px}
-.chat{border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;height:min(62vh,560px)}
-.chat .hd{padding:12px 16px;border-bottom:1px solid var(--line);font-weight:600;font-size:15px}
-.log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-.m{max-width:80%;padding:10px 14px;border-radius:14px;font-size:15px}
-.m.me{align-self:flex-end;background:var(--acc);color:var(--accink);border-bottom-right-radius:4px}
-.m.pa{align-self:flex-start;background:var(--soft);border-bottom-left-radius:4px}
-.m.sys{align-self:center;background:none;color:var(--mute);font-size:13px}
-.typing{color:var(--mute);font-size:13px;font-style:italic}
-.send{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-.send textarea{flex:1;resize:none;height:48px;border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;background:var(--bg)}
-.asst{border:2px solid var(--acc);border-radius:12px;padding:16px}
-.asst.gen{border-color:var(--mute)}
-.asst h2{font-size:22px}
-.asst .tag{font-size:13px;color:var(--mute);margin-bottom:10px}
-.tip{background:var(--warm);border-radius:8px;padding:12px;margin:10px 0;font-size:15px}
-.sugg{border-left:4px solid var(--acc);padding:8px 12px;margin:10px 0;font-size:15px;background:var(--soft)}
-.none{border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--mute);font-size:15px}
-.dec{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:16px}
-.dec label{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:8px;cursor:pointer}
-.dec label:hover{background:var(--soft)}
-.dec input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc)}
-pre{background:var(--soft);border-radius:10px;padding:14px;font-size:13px;max-height:340px;overflow:auto}
-.sample{font-size:13px;color:var(--mute);margin-top:6px}
+.steps{display:none;border-bottom:1px solid var(--line);background:var(--soft)}
+.steps.on{display:block}
+.steps ol{list-style:none;margin:0;padding:14px 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.steps li{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.steps b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);font-size:13px;background:var(--bg)}
+.steps li.done b{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.steps li.cur{color:var(--ink);font-weight:600}
+.steps li.cur b{border-color:var(--acc);color:var(--acc)}
+@media(max-width:760px){.steps li span{display:none}.steps li.cur span{display:inline}}
+.cbadge{font-size:13px;color:var(--mute);padding:0 0 12px}
+.cbadge strong{color:var(--ink)}
 </style>
+<nav class="steps" id="stepsbar" aria-label="Progression"><div class="wrap"><ol id="steps"></ol><div class="cbadge" id="cbadge"></div></div></nav>
+
 <main id="app"></main>
+
+<style>
+/* hero */
+.hero{padding:56px 0 40px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:32px}.hero{padding-top:32px}}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--acc);font-weight:600;background:var(--accsoft);padding:6px 12px;border-radius:999px;margin-bottom:18px}
+.hero h1{font-size:clamp(34px,5.2vw,52px)}
+.lead{font-size:18px;color:var(--mute);max-width:60ch;margin:0 0 22px}
+.rq{border-left:4px solid var(--acc);padding:6px 0 6px 16px;margin:0 0 26px;font-family:Spectral,serif;font-size:19px;line-height:1.45}
+.rq span{display:block;font-family:Inter,sans-serif;font-size:13px;color:var(--mute);margin-bottom:2px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-top:18px}
+.author{margin-top:22px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.author strong{color:var(--ink)}
+/* hero picture: sample exchange */
+.mock{background:var(--soft);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 30px 60px -30px rgba(29,43,216,.35)}
+.mock .row{display:flex;gap:10px;align-items:flex-end;margin-bottom:12px}
+.mock .row.me{justify-content:flex-end}
+.av{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:#fff}
+.av.a{background:var(--acc)}.av.b{background:#c2410c}
+.bub{padding:11px 15px;border-radius:16px;font-size:15px;max-width:78%;line-height:1.45}
+.bub.pa{background:var(--bg);border:1px solid var(--line);border-bottom-left-radius:5px}
+.bub.me{background:var(--acc);color:var(--accink);border-bottom-right-radius:5px}
+.hint{margin:6px 0 14px 44px;background:var(--warm);color:var(--warmink);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45}
+.hint b{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.mock .cap{font-size:13px;color:var(--mute);text-align:center;margin-top:6px}
+</style>
+<style>
+/* conditions */
+.conds{padding:8px 0 64px}
+.conds h2{font-size:clamp(26px,3.4vw,34px)}
+.conds p.sub{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:820px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.copt{position:relative;display:block;text-align:left;height:auto;padding:20px;border:2px solid var(--line);border-radius:var(--r);background:var(--bg);font-weight:400}
+.copt[aria-checked=true]{border-color:var(--acc);background:var(--accsoft)}
+.copt .n{font-size:13px;color:var(--mute)}
+.copt h3{font-size:22px;margin:4px 0 6px}
+.copt p{margin:0;font-size:15px;color:var(--mute)}
+.copt .tick{position:absolute;top:16px;right:16px;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center}
+.copt[aria-checked=true] .tick{background:var(--acc);border-color:var(--acc)}
+.start{display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px;margin-top:26px;padding:20px;border-radius:var(--r);background:var(--soft)}
+.start label{display:flex;gap:10px;align-items:center;flex:1 1 320px;font-size:15px}
+.start input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+</style>
+<style>
+/* questionnaire */
+.page{padding:40px 0 72px}
+.qcard{max-width:820px}
+.qcard h1{font-size:clamp(30px,4vw,42px)}
+.q{padding:20px 0;border-top:1px solid var(--line)}
+.q p{margin:0 0 12px;font-weight:500;font-size:17px}
+.q p em{font-style:normal;color:var(--mute);font-weight:400;margin-right:6px}
+.lik{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.lik label{position:relative}
+.lik input{position:absolute;opacity:0;inset:0;cursor:pointer}
+.lik span{display:grid;place-items:center;min-height:48px;border:1px solid var(--line);border-radius:10px;font-weight:600;transition:all .15s}
+.lik input:checked+span{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.lik input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.ends{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.act{display:flex;gap:12px;align-items:center;margin-top:26px;flex-wrap:wrap}
+.act small{color:var(--mute)}
+</style>
+<style>
+/* task */
+.task{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.task{grid-template-columns:minmax(0,1fr)}.asst{position:static}}
+.brief{display:flex;gap:14px;align-items:flex-start;background:var(--accsoft);border-radius:var(--r);padding:16px 18px;margin-bottom:16px;font-size:15px}
+.brief .clock{margin-left:auto;flex:none;font-variant-numeric:tabular-nums;font-weight:600;color:var(--acc);font-size:14px}
+.chat{border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;height:min(64vh,600px);background:var(--bg);overflow:hidden}
+.chat .hd{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);background:var(--soft)}
+.chat .hd strong{display:block;font-size:15px}
+.chat .hd small{color:var(--good);font-size:13px}
+.log{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.log .row{display:flex;gap:10px;align-items:flex-end}
+.log .row.me{justify-content:flex-end}
+.log .bub{max-width:76%;white-space:pre-wrap}
+.sys{align-self:center;font-size:13px;color:var(--mute);background:var(--soft);padding:6px 12px;border-radius:999px}
+.dots{display:inline-flex;gap:4px;padding:14px 16px;background:var(--soft);border-radius:16px;border-bottom-left-radius:5px}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.send{display:flex;gap:10px;padding:12px;border-top:1px solid var(--line)}
+.send textarea{flex:1;resize:none;height:52px;border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:16px;background:var(--bg)}
+.send textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--accsoft)}
+.dec{margin-top:16px;border:2px solid var(--acc);border-radius:var(--r);padding:20px}
+.dec h2{font-size:24px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--acc);background:var(--accsoft)}
+.opt input{width:20px;height:20px;margin-top:2px;accent-color:var(--acc);flex:none}
+</style>
+<style>
+/* assistant panel */
+.asst{border:1px solid var(--line);border-radius:18px;overflow:hidden;position:sticky;top:150px}
+.asst .ah{display:flex;gap:12px;align-items:center;padding:16px 18px;background:var(--acc);color:var(--accink)}
+.asst.gen .ah{background:#4b5063;color:#fff}
+.asst .ah h2{font-size:20px;margin:0}
+.asst .ah small{opacity:.85;font-size:13px}
+.asst .ai{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.asst .ab{padding:18px}
+.blk{margin-bottom:14px}
+.blk h3{font-family:Inter,sans-serif;font-size:13px;font-weight:600;color:var(--mute);margin:0 0 6px}
+.blk.tip{background:var(--warm);color:var(--warmink);border-radius:12px;padding:14px}
+.blk.tip h3{color:inherit}
+.blk.sug{border-left:4px solid var(--acc);background:var(--soft);border-radius:0 10px 10px 0;padding:12px 14px;font-size:15px}
+.idle{color:var(--mute);font-size:15px;display:flex;gap:12px;align-items:flex-start}
+.none{border:2px dashed var(--line);border-radius:18px;padding:28px;text-align:center;color:var(--mute)}
+.none h2{color:var(--ink);font-size:22px}
+</style>
+<style>
+/* end */
+.res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:26px 0}
+@media(max-width:820px){.res{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.kpi small{display:block;color:var(--mute);font-size:13px;margin-bottom:6px}
+.kpi strong{font-family:Spectral,serif;font-size:30px;line-height:1}
+.verdict{border-radius:var(--r);padding:18px 20px;font-size:16px;display:flex;gap:12px;align-items:flex-start}
+.verdict.g{background:color-mix(in srgb,var(--good) 14%,transparent)}
+.verdict.m{background:color-mix(in srgb,var(--mid) 16%,transparent)}
+.verdict.b{background:color-mix(in srgb,var(--bad) 13%,transparent)}
+.verdict b{display:block}
+details{margin-top:24px;border:1px solid var(--line);border-radius:var(--r);padding:4px 18px}
+summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
+pre{background:var(--soft);border-radius:10px;padding:16px;font-size:13px;max-height:380px;overflow:auto;margin:0 0 16px}
+footer{border-top:1px solid var(--line);padding:24px 0 36px;font-size:13px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+</style>
+<footer><div class="wrap"><span id="fnote"></span><span>Sèmèvo Magloire Assogba · <a href="https://orcid.org/0009-0009-3825-8836">ORCID 0009-0009-3825-8836</a></span></div></footer>
+
 <script>
 {
 const T={
-fr:{brand:"Démo – assistant interculturel",cond:"Condition",conds:["Assistant interculturel","IA générique","Sans assistance (groupe témoin)"],
+fr:{brand:"Assistant interculturel",brandsub:"Démonstration de recherche doctorale",
+kick:"Projet de doctorat · Démonstration interactive",
+h1:"Un assistant d’IA pour mieux se comprendre entre cultures",
+lead:"Cette démonstration reproduit une séance de l’expérimentation prévue dans ma thèse : vous échangez par écrit avec un collègue d’une autre culture, avec ou sans l’aide d’un assistant, puis vous évaluez l’expérience.",
+rql:"Question de recherche",rq:"Comment concevoir un assistant d’IA d’aide à la communication interculturelle qui soit adopté par les équipes multiculturelles et qui améliore réellement leur collaboration ?",
+meta:["Environ 5 minutes","5 étapes","Français ou anglais"],
+author:"<strong>Sèmèvo Magloire Assogba</strong> · Doctorant en management · Projet de doctorat proposé en sciences de l’administration – gestion internationale",
+m_you:"Pouvez-vous m’envoyer votre partie vendredi ?",m_pa:"Je vais essayer… ce sera un peu difficile.",m_hint:"Nuance possible",m_hintt:"Cette réponse peut être une façon polie de signaler un problème de délai. Demandez ce qui rendrait vendredi difficile.",m_cap:"Exemple d’intervention de l’assistant",
+ch:"Choisissez une condition",chs:"Dans l’étude, chaque binôme de participants est assigné au hasard à l’une de ces trois conditions. Ici, vous pouvez choisir pour comparer.",
+conds:[["Assistant interculturel","Signale les nuances culturelles d’un message, explique pourquoi et propose une reformulation."],["IA générique","Résume les messages et propose une réponse, sans tenir compte de la dimension culturelle."],["Sans assistance","Groupe témoin : vous échangez seul avec votre collègue, sans aucune aide."]],
+cn:"Condition",consent:"J’ai lu ces informations et j’accepte de participer à la démonstration.",start:"Commencer la démonstration",
 note:"Démonstration : le collègue est simulé et aucune donnée n’est envoyée ni conservée.",
-steps:["Accueil","Avant la tâche","Tâche collaborative","Après la tâche","Fin"],
-w_t:"Communiquer dans une équipe multiculturelle",
-w_p:"Vous allez réaliser une courte tâche avec un collègue d’une autre culture, par messagerie écrite. Selon la condition, un assistant pourra vous aider. La séance réelle dure environ 70 minutes ; cette démo en montre l’essentiel en 5 minutes.",
-w_c:"J’ai lu les informations et j’accepte de participer.",start:"Commencer",next:"Continuer",
-pre_t:"Questionnaire avant la tâche",post_t:"Questionnaire après la tâche",
-s_lo:"Pas du tout d’accord",s_hi:"Tout à fait d’accord",
-items_note:"Exemples d’énoncés, rédigés pour la démo ; l’étude utilisera des échelles validées.",
+steps:["Accueil","Avant la tâche","Tâche","Après la tâche","Résultats"],cur:"Condition :",
+pre_t:"Avant la tâche",post_t:"Après la tâche",qs:"Indiquez votre degré d’accord avec chaque énoncé.",
+s_lo:"Pas du tout d’accord",s_hi:"Tout à fait d’accord",items_note:"Énoncés d’exemple rédigés pour la démonstration ; l’étude utilisera des échelles validées.",
 pre:["J’aime interagir avec des personnes de cultures différentes.","Je sais adapter ma façon de communiquer selon la culture de mon interlocuteur.","Je fais généralement confiance aux outils d’intelligence artificielle au travail."],
 post:["J’ai compris clairement ce que mon collègue voulait dire.","Je me suis senti à l’aise d’exprimer mon point de vue.","Je faisais confiance aux suggestions de l’assistant.","J’aimerais utiliser cet assistant dans mon travail.","L’assistant m’a semblé réduire les personnes à des stéréotypes."],
-brief:"<b>Votre rôle :</b> vous êtes chef de projet. Le rapport final doit être remis au client lundi à 9 h. Demandez à votre collègue de vous envoyer sa partie <b>vendredi</b>, puis décidez ensemble de la marche à suivre.",
-chat_h:"Messagerie – Collègue (participant B)",ph:"Écrivez votre message…",send:"Envoyer",typing:"Le collègue écrit…",
+next:"Continuer",left:n=>n?`${n} réponse${n>1?"s":""} restante${n>1?"s":""}`:"Tout est rempli",
+brief:"<b>Votre rôle :</b> vous êtes chef de projet. Le rapport final doit être remis au client <b>lundi à 9 h</b>. Demandez à votre collègue de vous envoyer sa partie vendredi, puis décidez ensemble de la marche à suivre.",
+chat_n:"Collègue",chat_s:"Participant B · en ligne",ph:"Écrivez votre message…",send:"Envoyer",
 p1:"Bonjour ! Merci pour le message. Je vais essayer… ce sera un peu difficile pour vendredi.",
 p2q:"Merci de demander. En fait, je dois aussi finir la présentation pour un autre client jeudi. Je peux vous envoyer une version partielle vendredi et la version complète lundi à 8 h. Ou bien la version complète lundi à midi.",
-p2n:"D’accord, je vais faire de mon mieux.",
-sys_dec:"Fin de l’échange : choisissez la décision finale.",
-a_t:"Assistant interculturel",a_tag:"Analyse du dernier message reçu",
-a_wait:"L’assistant analysera les messages de votre collègue et vous proposera, si utile, une nuance ou une reformulation.",
-a_tip:"<b>Nuance possible :</b> « Je vais essayer, ce sera difficile » peut, selon le contexte, être une façon polie de dire que le délai pose problème, sans refuser directement.",
-a_why:"Pourquoi : dans plusieurs contextes professionnels, on évite un « non » direct pour préserver la relation. Ce n’est pas une règle liée à un pays : vérifiez simplement auprès de la personne.",
-a_sug:"Vous pourriez demander : « Merci ! Qu’est-ce qui rendrait vendredi difficile ? Est-ce qu’une autre organisation vous conviendrait mieux ? »",
-g_t:"Assistant IA",g_tag:"Aide générale à la rédaction",g_wait:"L’assistant peut résumer les messages et proposer une réponse.",
-g_tip:"<b>Résumé :</b> votre collègue indique qu’il essaiera de respecter le délai de vendredi.",
-g_sug:"Réponse proposée : « Parfait, merci ! J’attends ta partie vendredi. »",
-use:"Utiliser cette formulation",
-n_t:"Aucun assistant n’est disponible dans cette condition.",
+p2n:"D’accord, je vais faire de mon mieux.",sys_dec:"Fin de l’échange : choisissez la décision finale.",
+a_t:"Assistant interculturel",a_s:"Analyse du dernier message reçu",
+a_wait:"J’analyserai les messages de votre collègue et vous signalerai, si c’est utile, une nuance possible ou une reformulation.",
+a_tip_h:"Nuance possible",a_tip:"« Je vais essayer, ce sera difficile » peut, selon le contexte, être une façon polie de dire que le délai pose problème, sans refuser directement.",
+a_why_h:"Pourquoi",a_why:"Dans de nombreux contextes professionnels, on évite un « non » direct pour préserver la relation. Ce n’est pas une règle liée à un pays : vérifiez simplement auprès de la personne.",
+sug_h:"Suggestion",a_sug:"« Merci ! Qu’est-ce qui rendrait vendredi difficile ? Une autre organisation vous conviendrait-elle mieux ? »",
+g_t:"Assistant IA",g_s:"Aide générale à la rédaction",g_wait:"Je peux résumer les messages reçus et vous proposer une réponse.",
+g_tip_h:"Résumé",g_tip:"Votre collègue indique qu’il essaiera de respecter le délai de vendredi.",
+g_sug:"« Parfait, merci ! J’attends votre partie vendredi. »",use:"Utiliser cette formulation",
+n_h:"Aucun assistant",n_t:"Dans cette condition, vous échangez sans aide. C’est le groupe témoin de l’expérimentation.",
 d_t:"Décision finale",d_opts:["Maintenir la remise complète vendredi","Version partielle vendredi, version complète lundi à 8 h","Version complète lundi à midi"],
-end_t:"Merci pour votre participation",end_p:"Voici les données que la plateforme réelle enregistrerait pour cette séance : réponses, messages, utilisation de l’assistant et décision. Dans l’étude, elles seraient anonymisées et stockées sur un serveur approuvé par l’Université Laval.",
-copy:"Copier les données",copied:"Copié",again:"Recommencer",
-res:["Délai irréaliste : le client risque de recevoir un rapport incomplet.","Meilleure décision : le délai client est respecté et la contrainte du collègue est prise en compte.","Le délai client de 9 h n’est pas respecté."]},
-en:{brand:"Demo – intercultural assistant",cond:"Condition",conds:["Intercultural assistant","Generic AI","No assistance (control group)"],
+end_t:"Résultats de la séance",end_p:"Voici ce que la plateforme réelle retiendrait de cette séance. Dans l’étude, ces données seraient anonymisées et stockées sur un serveur approuvé par l’université.",
+k:["Décision","Question de clarification","Suggestion utilisée","Durée de la tâche"],yes:"Oui",no:"Non",na:"—",
+q:["Peu adaptée","Optimale","Tardive"],
+res:[["Délai irréaliste","La contrainte du collègue n’a pas été prise en compte : le client risque de recevoir un rapport incomplet."],["Meilleure décision","Le délai du client est respecté et la contrainte du collègue est prise en compte."],["Délai client manqué","La remise de lundi midi arrive après l’échéance de 9 h."]],
+data:"Données enregistrées (format JSON)",copy:"Copier les données",copied:"Copié",again:"Recommencer",other:"Essayer une autre condition"},
+en:{brand:"Intercultural assistant",brandsub:"Doctoral research demonstration",
+kick:"Doctoral project · Interactive demonstration",
+h1:"An AI assistant to help people understand each other across cultures",
+lead:"This demonstration recreates one session of the experiment planned in my thesis: you chat in writing with a colleague from another culture, with or without an assistant’s help, then rate the experience.",
+rql:"Research question",rq:"How can we design an AI assistant for intercultural communication that multicultural teams actually adopt and that truly improves their collaboration?",
+meta:["About 5 minutes","5 steps","French or English"],
+author:"<strong>Sèmèvo Magloire Assogba</strong> · Doctoral student in management · Proposed PhD in administrative sciences – international management",
+m_you:"Could you send me your part on Friday?",m_pa:"I will try… it will be a bit difficult.",m_hint:"Possible nuance",m_hintt:"This reply may be a polite way of signalling a deadline problem. Ask what would make Friday difficult.",m_cap:"Example of the assistant at work",
+ch:"Choose a condition",chs:"In the study, each pair of participants is randomly assigned to one of these three conditions. Here you can pick one to compare.",
+conds:[["Intercultural assistant","Points out the cultural nuances of a message, explains why and suggests a rewording."],["Generic AI","Summarises messages and suggests a reply, without considering the cultural dimension."],["No assistance","Control group: you chat with your colleague alone, with no help."]],
+cn:"Condition",consent:"I have read this information and agree to take part in the demonstration.",start:"Start the demonstration",
 note:"Demonstration: the colleague is simulated and no data is sent or kept.",
-steps:["Welcome","Before the task","Collaborative task","After the task","End"],
-w_t:"Communicating in a multicultural team",
-w_p:"You will complete a short task with a colleague from another culture, by written chat. Depending on the condition, an assistant may help you. The real session lasts about 70 minutes; this demo shows the essentials in 5 minutes.",
-w_c:"I have read the information and agree to take part.",start:"Start",next:"Continue",
-pre_t:"Pre-task questionnaire",post_t:"Post-task questionnaire",
-s_lo:"Strongly disagree",s_hi:"Strongly agree",
-items_note:"Sample statements written for the demo; the study will use validated scales.",
+steps:["Welcome","Before the task","Task","After the task","Results"],cur:"Condition:",
+pre_t:"Before the task",post_t:"After the task",qs:"Indicate how much you agree with each statement.",
+s_lo:"Strongly disagree",s_hi:"Strongly agree",items_note:"Sample statements written for the demo; the study will use validated scales.",
 pre:["I enjoy interacting with people from different cultures.","I can adapt the way I communicate to the culture of the person I am talking to.","I generally trust artificial intelligence tools at work."],
 post:["I clearly understood what my colleague meant.","I felt comfortable expressing my point of view.","I trusted the assistant’s suggestions.","I would like to use this assistant in my work.","The assistant seemed to reduce people to stereotypes."],
-brief:"<b>Your role:</b> you are the project lead. The final report is due to the client on Monday at 9 a.m. Ask your colleague to send their part <b>on Friday</b>, then decide together how to proceed.",
-chat_h:"Chat – Colleague (participant B)",ph:"Write your message…",send:"Send",typing:"Your colleague is typing…",
+next:"Continue",left:n=>n?`${n} answer${n>1?"s":""} left`:"All answered",
+brief:"<b>Your role:</b> you are the project lead. The final report is due to the client on <b>Monday at 9 a.m.</b> Ask your colleague to send their part on Friday, then decide together how to proceed.",
+chat_n:"Colleague",chat_s:"Participant B · online",ph:"Write your message…",send:"Send",
 p1:"Hello! Thanks for your message. I will try… Friday will be a bit difficult.",
 p2q:"Thanks for asking. Actually, I also have to finish a presentation for another client on Thursday. I can send you a partial version on Friday and the full version on Monday at 8 a.m. Or the full version on Monday at noon.",
-p2n:"OK, I will do my best.",
-sys_dec:"End of the exchange: choose the final decision.",
-a_t:"Intercultural assistant",a_tag:"Analysis of the last message received",
-a_wait:"The assistant will analyse your colleague’s messages and, when useful, point out a nuance or suggest a rewording.",
-a_tip:"<b>Possible nuance:</b> “I will try, it will be difficult” can, depending on the context, be a polite way of saying the deadline is a problem without refusing directly.",
-a_why:"Why: in many workplaces people avoid a direct “no” to protect the relationship. This is not a rule tied to one country: simply check with the person.",
-a_sug:"You could ask: “Thanks! What would make Friday difficult? Would another arrangement work better for you?”",
-g_t:"AI assistant",g_tag:"General writing help",g_wait:"The assistant can summarise messages and suggest a reply.",
-g_tip:"<b>Summary:</b> your colleague says they will try to meet the Friday deadline.",
-g_sug:"Suggested reply: “Perfect, thanks! I’ll expect your part on Friday.”",
-use:"Use this wording",
-n_t:"No assistant is available in this condition.",
+p2n:"OK, I will do my best.",sys_dec:"End of the exchange: choose the final decision.",
+a_t:"Intercultural assistant",a_s:"Analysis of the last message received",
+a_wait:"I will analyse your colleague’s messages and, when useful, point out a possible nuance or suggest a rewording.",
+a_tip_h:"Possible nuance",a_tip:"“I will try, it will be difficult” can, depending on the context, be a polite way of saying the deadline is a problem without refusing directly.",
+a_why_h:"Why",a_why:"In many workplaces people avoid a direct “no” to protect the relationship. This is not a rule tied to one country: simply check with the person.",
+sug_h:"Suggestion",a_sug:"“Thanks! What would make Friday difficult? Would another arrangement work better for you?”",
+g_t:"AI assistant",g_s:"General writing help",g_wait:"I can summarise the messages you receive and suggest a reply.",
+g_tip_h:"Summary",g_tip:"Your colleague says they will try to meet the Friday deadline.",
+g_sug:"“Perfect, thanks! I’ll expect your part on Friday.”",use:"Use this wording",
+n_h:"No assistant",n_t:"In this condition you chat without help. This is the experiment’s control group.",
 d_t:"Final decision",d_opts:["Keep the full delivery on Friday","Partial version on Friday, full version Monday at 8 a.m.","Full version Monday at noon"],
-end_t:"Thank you for taking part",end_p:"Here is the data the real platform would record for this session: answers, messages, use of the assistant and decision. In the study it would be anonymised and stored on a server approved by Université Laval.",
-copy:"Copy the data",copied:"Copied",again:"Start again",
-res:["Unrealistic deadline: the client may receive an incomplete report.","Best decision: the client deadline is met and the colleague’s constraint is respected.","The 9 a.m. client deadline is missed."]}
+end_t:"Session results",end_p:"Here is what the real platform would keep from this session. In the study, this data would be anonymised and stored on a server approved by the university.",
+k:["Decision","Clarifying question","Suggestion used","Task duration"],yes:"Yes",no:"No",na:"—",
+q:["Poor fit","Optimal","Late"],
+res:[["Unrealistic deadline","The colleague’s constraint was not taken into account: the client may receive an incomplete report."],["Best decision","The client deadline is met and the colleague’s constraint is respected."],["Client deadline missed","Delivery on Monday at noon comes after the 9 a.m. deadline."]],
+data:"Recorded data (JSON format)",copy:"Copy the data",copied:"Copied",again:"Start again",other:"Try another condition"}
 };
-const S={lang:"fr",cond:0,step:0,ok:false,pre:{},post:{},msgs:[],phase:0,typing:false,draft:"",dec:null,log:[]};
+const S={lang:"fr",cond:0,step:0,ok:false,pre:{},post:{},msgs:[],phase:0,typing:false,draft:"",dec:null,log:[],t0:null,t1:null,asked:false,used:false};
 const $=id=>document.getElementById(id);
 const t=()=>T[S.lang];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ev=(type,data)=>S.log.push(Object.assign({t:new Date().toLocaleTimeString(),type},data||{}));
+const mmss=ms=>{const s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+const ico={chat:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.4A8 8 0 1 1 21 12z"/></svg>',
+spark:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.9L19 9.7l-4.2 3.1L16.2 18 12 15.1 7.8 18l1.4-5.2L5 9.7l5.2-1.8z"/></svg>',
+check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>'};
 
 function head(){
-  document.documentElement.lang=S.lang;
-  $("brand").textContent=t().brand;document.title=t().brand;
-  $("condl").textContent=t().cond;$("note").textContent=t().note;
+  const x=t();document.documentElement.lang=S.lang;
+  $("brand").textContent=x.brand;$("brandsub").textContent=x.brandsub;$("fnote").textContent=x.note;
+  document.title=x.brand+" – "+x.brandsub.toLowerCase();
   $("lfr").setAttribute("aria-pressed",S.lang=="fr");$("len").setAttribute("aria-pressed",S.lang=="en");
-  $("cond").innerHTML=t().conds.map((c,i)=>`<option value="${i}" ${i==S.cond?"selected":""}>${c}</option>`).join("");
-  $("cond").disabled=S.step>1;
-  $("steps").innerHTML=t().steps.map((s,i)=>`<span class="${i==S.step?"on":i<S.step?"done":""}">${i+1}. ${s}</span>`).join("");
+  $("stepsbar").classList.toggle("on",S.step>0);
+  $("steps").innerHTML=x.steps.map((s,i)=>`<li class="${i<S.step?"done":i==S.step?"cur":""}" ${i==S.step?'aria-current="step"':""}><b>${i<S.step?ico.check:i+1}</b><span>${s}</span></li>`).join("");
+  $("cbadge").innerHTML=`${x.cur} <strong>${x.conds[S.cond][0]}</strong>`;
 }
-function lik(set,items,key){
-  return items.map((q,i)=>`<div class="q"><p>${q}</p><div class="lik">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="${key}${i}" data-k="${key}" data-i="${i}" value="${v}" ${set[i]==v?"checked":""}>${v}</label>`).join("")}</div><div class="ends"><span>${t().s_lo}</span><span>${t().s_hi}</span></div></div>`).join("");
+function welcome(x){
+  return `<section class="hero"><div class="wrap"><div>
+    <div class="kicker">${ico.spark}${x.kick}</div>
+    <h1>${x.h1}</h1><p class="lead">${x.lead}</p>
+    <div class="rq"><span>${x.rql}</span>${x.rq}</div>
+    <div class="act" style="margin-top:0"><a href="#conditions" class="btn">${x.start}</a></div>
+    <div class="meta">${x.meta.map(m=>`<span>• ${m}</span>`).join("")}</div>
+    <div class="author">${x.author}</div></div>
+    <div class="mock" aria-label="${x.m_cap}">
+      <div class="row me"><div class="bub me">${x.m_you}</div><div class="av a">A</div></div>
+      <div class="row"><div class="av b">B</div><div class="bub pa">${x.m_pa}</div></div>
+      <div class="hint"><b>${ico.spark}${x.m_hint}</b>${x.m_hintt}</div>
+      <div class="cap">${x.m_cap}</div></div></div></section>
+  <section class="conds" id="conditions"><div class="wrap">
+    <h2>${x.ch}</h2><p class="sub">${x.chs}</p>
+    <div class="cgrid" role="radiogroup" aria-label="${x.ch}">${x.conds.map((c,i)=>`<button class="copt" role="radio" aria-checked="${i==S.cond}" data-c="${i}"><span class="tick">${i==S.cond?ico.check:""}</span><span class="n">${x.cn} ${i+1}</span><h3>${c[0]}</h3><p>${c[1]}</p></button>`).join("")}</div>
+    <div class="start"><label><input type="checkbox" id="ok" ${S.ok?"checked":""}>${x.consent}</label><button class="pri" id="go" ${S.ok?"":"disabled"}>${x.start} →</button></div>
+    <p class="note">${x.note}</p></div></section>`;
+}
+function quest(x,pre){
+  const items=pre?x.pre:postItems(),set=pre?S.pre:S.post,key=pre?"pre":"post",left=items.filter((_,i)=>!set[i]).length;
+  return `<div class="page"><div class="wrap"><div class="qcard"><h1>${pre?x.pre_t:x.post_t}</h1><p class="lead" style="margin-bottom:8px">${x.qs}</p><p class="note" style="margin:0 0 10px">${x.items_note}</p>
+  ${items.map((q,i)=>`<fieldset class="q" style="border:0;border-top:1px solid var(--line);margin:0"><legend class="sr">${q}</legend><p><em>${i+1}.</em>${q}</p><div class="lik">${[1,2,3,4,5].map(v=>`<label><input type="radio" name="${key}${i}" data-k="${key}" data-i="${i}" value="${v}" ${set[i]==v?"checked":""}><span>${v}</span></label>`).join("")}</div><div class="ends"><span>${x.s_lo}</span><span>${x.s_hi}</span></div></fieldset>`).join("")}
+  <div class="act"><button class="pri" id="go" ${left?"disabled":""}>${x.next} →</button><small>${x.left(left)}</small></div></div></div></div>`;
 }
 function postItems(){return S.cond==2?t().post.slice(0,2):t().post}
 function msgHTML(m){
-  if(m.from=="me")return `<div class="m me">${esc(m.text)}</div>`;
-  if(m.from=="sys")return `<div class="m sys">${t()[m.k]}</div>`;
-  return `<div class="m pa">${t()[m.k]}</div>`;
+  const x=t();
+  if(m.from=="me")return `<div class="row me"><div class="bub me">${esc(m.text)}</div><div class="av a">A</div></div>`;
+  if(m.from=="sys")return `<div class="sys">${x[m.k]}</div>`;
+  return `<div class="row"><div class="av b">B</div><div class="bub pa">${x[m.k]}</div></div>`;
 }
-function asstHTML(){
-  if(S.cond==2)return `<div class="none">${t().n_t}</div>`;
+function asstHTML(x){
+  if(S.cond==2)return `<div class="none"><h2>${x.n_h}</h2><p style="margin:0">${x.n_t}</p></div>`;
   const g=S.cond==1,seen=S.msgs.some(m=>m.k=="p1");
-  return `<div class="asst ${g?"gen":""}"><h2>${g?t().g_t:t().a_t}</h2><div class="tag">${g?t().g_tag:t().a_tag}</div>`+
-   (seen?`<div class="tip">${g?t().g_tip:t().a_tip}</div>${g?"":`<p style="font-size:14px;color:var(--mute);margin:0">${t().a_why}</p>`}<div class="sugg">${g?t().g_sug:t().a_sug}</div>${S.phase==1?`<button id="use">${t().use}</button>`:""}`
-   :`<p style="margin:0;font-size:15px">${g?t().g_wait:t().a_wait}</p>`)+`</div>`;
+  const body=seen?`<div class="blk tip"><h3>${g?x.g_tip_h:x.a_tip_h}</h3>${g?x.g_tip:x.a_tip}</div>${g?"":`<div class="blk"><h3>${x.a_why_h}</h3><span style="font-size:15px;color:var(--mute)">${x.a_why}</span></div>`}<div class="blk"><h3>${x.sug_h}</h3><div class="blk sug" style="margin:0">${g?x.g_sug:x.a_sug}</div></div>${S.phase==1?`<button id="use" style="width:100%">${x.use}</button>`:""}`
+    :`<div class="idle">${ico.chat}<span>${g?x.g_wait:x.a_wait}</span></div>`;
+  return `<aside class="asst ${g?"gen":""}"><div class="ah"><span class="ai">${ico.spark}</span><div><h2>${g?x.g_t:x.a_t}</h2><small>${g?x.g_s:x.a_s}</small></div></div><div class="ab">${body}</div></aside>`;
+}
+function task(x){
+  const decOpen=S.phase==2;
+  return `<div class="page" style="padding-top:28px"><div class="wrap"><div class="task"><div>
+    <div class="brief"><span>${x.brief}</span><span class="clock" id="clock">${mmss(Date.now()-(S.t0||Date.now()))}</span></div>
+    <div class="chat"><div class="hd"><div class="av b">B</div><div><strong>${x.chat_n}</strong><small>● ${x.chat_s}</small></div></div>
+      <div class="log" id="log" aria-live="polite">${S.msgs.map(msgHTML).join("")}${S.typing?`<div class="row"><div class="av b">B</div><div class="dots" aria-label="…"><i></i><i></i><i></i></div></div>`:""}</div>
+      ${decOpen?"":`<form class="send" id="f"><textarea id="txt" placeholder="${x.ph}" aria-label="${x.ph}">${esc(S.draft)}</textarea><button class="pri" ${S.typing?"disabled":""}>${x.send}</button></form>`}</div>
+    ${decOpen?`<div class="dec"><h2>${x.d_t}</h2>${x.d_opts.map((o,i)=>`<label class="opt"><input type="radio" name="dec" value="${i}" ${S.dec==i?"checked":""}><span>${o}</span></label>`).join("")}<div class="act" style="margin-top:14px"><button class="pri" id="go" ${S.dec==null?"disabled":""}>${x.next} →</button></div></div>`:""}
+  </div><div>${asstHTML(x)}</div></div></div></div>`;
+}
+function results(x){
+  const r=S.dec==null?null:x.res[S.dec],cls=["b","g","m"][S.dec]||"m";
+  const data={condition:T.en.conds[S.cond][0],language:S.lang,pre:S.pre,post:S.post,decision:S.dec==null?null:T.en.d_opts[S.dec],clarifying_question:S.asked,suggestion_used:S.used,task_seconds:S.t1&&S.t0?Math.round((S.t1-S.t0)/1000):null,
+    messages:S.msgs.map(m=>m.from=="me"?{from:"A",text:m.text}:{from:m.from=="sys"?"system":"B",text:T[S.lang][m.k]}),events:S.log};
+  const kp=[S.dec==null?x.na:x.q[S.dec],S.asked?x.yes:x.no,S.cond==2?x.na:(S.used?x.yes:x.no),S.t1?mmss(S.t1-S.t0):x.na];
+  return `<div class="page"><div class="wrap" style="max-width:980px"><h1 style="font-size:clamp(30px,4vw,42px)">${x.end_t}</h1>
+  ${r?`<div class="verdict ${cls}"><span>${cls=="g"?"✓":"!"}</span><span><b>${r[0]}</b>${r[1]}</span></div>`:""}
+  <div class="res">${x.k.map((k,i)=>`<div class="kpi"><small>${k}</small><strong>${kp[i]}</strong></div>`).join("")}</div>
+  <p class="lead">${x.end_p}</p>
+  <details><summary>${x.data}</summary><pre id="data">${esc(JSON.stringify(data,null,2))}</pre><div class="act" style="margin:0 0 16px"><button id="cp">${x.copy}</button></div></details>
+  <div class="act"><button class="pri" id="again">${x.other}</button><button id="again2">${x.again}</button></div></div></div>`;
 }
 function render(){
   head();const a=$("app"),x=t();
-  if(S.step==0){
-    a.innerHTML=`<div class="card"><h1>${x.w_t}</h1><p class="lead">${x.w_p}</p><label style="display:flex;gap:10px;align-items:center;margin-top:16px"><input type="checkbox" id="ok" style="width:22px;height:22px;accent-color:var(--acc)" ${S.ok?"checked":""}>${x.w_c}</label><div class="row"><button class="pri" id="go" ${S.ok?"":"disabled"}>${x.start}</button></div></div>`;
-  }else if(S.step==1||S.step==3){
-    const pre=S.step==1,items=pre?x.pre:postItems(),set=pre?S.pre:S.post,done=items.every((_,i)=>set[i]);
-    a.innerHTML=`<div class="card"><h1>${pre?x.pre_t:x.post_t}</h1><p class="sample">${x.items_note}</p>${lik(set,items,pre?"pre":"post")}<div class="row"><button class="pri" id="go" ${done?"":"disabled"}>${x.next}</button></div></div>`;
-  }else if(S.step==2){
-    const decOpen=S.phase==2;
-    a.innerHTML=`<div class="task"><div><div class="brief">${x.brief}</div><div class="chat"><div class="hd">${x.chat_h}</div><div class="log" id="log">${S.msgs.map(msgHTML).join("")}${S.typing?`<div class="typing">${x.typing}</div>`:""}</div>
-    ${decOpen?"":`<form class="send" id="f"><textarea id="txt" placeholder="${x.ph}" aria-label="${x.ph}">${esc(S.draft)}</textarea><button class="pri" ${S.typing?"disabled":""}>${x.send}</button></form>`}</div>
-    ${decOpen?`<div class="dec"><h2 style="font-size:22px">${x.d_t}</h2>${x.d_opts.map((o,i)=>`<label><input type="radio" name="dec" value="${i}" ${S.dec==i?"checked":""}>${o}</label>`).join("")}<div class="row"><button class="pri" id="go" ${S.dec==null?"disabled":""}>${x.next}</button></div></div>`:""}</div>
-    <div>${asstHTML()}</div></div>`;
-    const l=$("log");if(l)l.scrollTop=l.scrollHeight;
-  }else{
-    const data={condition:T.en.conds[S.cond],language:S.lang,pre:S.pre,post:S.post,decision:S.dec==null?null:T.en.d_opts[S.dec],messages:S.msgs.map(m=>m.from=="me"?{from:"A",text:m.text}:{from:m.from=="sys"?"system":"B",text:T[S.lang][m.k]}),events:S.log};
-    a.innerHTML=`<div class="card" style="max-width:900px"><h1>${x.end_t}</h1>${S.dec!=null?`<div class="tip">${x.res[S.dec]}</div>`:""}<p class="lead">${x.end_p}</p><pre id="data">${esc(JSON.stringify(data,null,2))}</pre><div class="row"><button id="cp">${x.copy}</button><button class="pri" id="again">${x.again}</button></div></div>`;
-  }
+  a.innerHTML=S.step==0?welcome(x):S.step==1?quest(x,true):S.step==2?task(x):S.step==3?quest(x,false):results(x);
+  const l=$("log");if(l)l.scrollTop=l.scrollHeight;
 }
 function partner(k,after){
   S.typing=true;render();
-  setTimeout(()=>{S.typing=false;S.msgs.push({from:"pa",k});ev("message_received",{key:k});if(after)after();render()},1400);
+  setTimeout(()=>{S.typing=false;S.msgs.push({from:"pa",k});ev("message_received",{key:k});if(after)after();render();const x=$("txt");if(x)x.focus()},1500);
 }
 function send(){
-  const v=($("txt").value||"").trim();if(!v||S.typing)return;
+  const el=$("txt");if(!el)return;const v=el.value.trim();if(!v||S.typing)return;
   S.msgs.push({from:"me",text:v});S.draft="";ev("message_sent",{text:v});
   if(S.phase==0){S.phase=1;partner("p1",()=>{if(S.cond<2)ev("assistant_shown",{assistant:S.cond==0?"intercultural":"generic"})})}
-  else if(S.phase==1){const q=v.includes("?");partner(q?"p2q":"p2n",()=>{S.msgs.push({from:"sys",k:"sys_dec"});S.phase=2})}
+  else if(S.phase==1){const q=v.includes("?");S.asked=q;partner(q?"p2q":"p2n",()=>{S.msgs.push({from:"sys",k:"sys_dec"});S.phase=2;S.t1=Date.now()})}
 }
+function reset(keepCond){Object.assign(S,{step:0,ok:false,pre:{},post:{},msgs:[],phase:0,typing:false,draft:"",dec:null,log:[],t0:null,t1:null,asked:false,used:false});if(!keepCond)S.cond=0;render();scrollTo(0,0)}
 document.addEventListener("click",e=>{
-  const id=e.target.id;
-  if(id=="lfr"||id=="len"){S.draft=$("txt")?$("txt").value:S.draft;S.lang=id=="lfr"?"fr":"en";render()}
-  else if(id=="go"){S.step++;ev("step",{step:T.en.steps[S.step]});render();scrollTo(0,0)}
-  else if(id=="use"){const s=(S.cond==0?t().a_sug:t().g_sug).replace(/^[^«“]*[«“]\s?/,"").replace(/\s?[»”]\s*$/,"");S.draft=s;ev("suggestion_used");render();const x=$("txt");if(x)x.focus()}
-  else if(id=="cp"){navigator.clipboard.writeText($("data").textContent).then(()=>{e.target.textContent=t().copied}).catch(()=>{})}
-  else if(id=="again"){Object.assign(S,{step:0,ok:false,pre:{},post:{},msgs:[],phase:0,typing:false,draft:"",dec:null,log:[]});render()}
+  const b=e.target.closest("button,a");if(!b)return;const id=b.id;
+  if(b.dataset.c!=null){S.cond=+b.dataset.c;render();const el=document.querySelector(`[data-c="${S.cond}"]`);if(el)el.focus()}
+  else if(id=="lfr"||id=="len"){if($("txt"))S.draft=$("txt").value;S.lang=id=="lfr"?"fr":"en";render()}
+  else if(id=="go"){S.step++;if(S.step==2){S.t0=Date.now()}ev("step",{step:T.en.steps[S.step]});render();scrollTo(0,0)}
+  else if(id=="use"){const s=(S.cond==0?t().a_sug:t().g_sug).replace(/^[«“]\s?/,"").replace(/\s?[»”]$/,"");S.draft=s;S.used=true;ev("suggestion_used");render();const x=$("txt");if(x)x.focus()}
+  else if(id=="cp"){navigator.clipboard.writeText($("data").textContent).then(()=>{b.textContent=t().copied}).catch(()=>{})}
+  else if(id=="again"){reset(false);setTimeout(()=>{const c=$("conditions");if(c)c.scrollIntoView()},0)}
+  else if(id=="again2"){reset(true)}
 });
 document.addEventListener("change",e=>{
   const el=e.target;
-  if(el.id=="ok"){S.ok=el.checked;render()}
-  else if(el.id=="cond"){S.cond=+el.value;render()}
-  else if(el.dataset.k){(el.dataset.k=="pre"?S.pre:S.post)[el.dataset.i]=+el.value;render()}
-  else if(el.name=="dec"){S.dec=+el.value;ev("decision",{option:+el.value});render()}
+  if(el.id=="ok"){S.ok=el.checked;const g=$("go");if(g)g.disabled=!S.ok}
+  else if(el.dataset.k){(el.dataset.k=="pre"?S.pre:S.post)[el.dataset.i]=+el.value;const y=scrollY;render();scrollTo(0,y)}
+  else if(el.name=="dec"){S.dec=+el.value;ev("decision",{option:+el.value});const g=$("go");if(g)g.disabled=false}
 });
 document.addEventListener("submit",e=>{e.preventDefault();send()});
 document.addEventListener("keydown",e=>{if(e.target.id=="txt"&&e.key=="Enter"&&!e.shiftKey){e.preventDefault();send()}});
 document.addEventListener("input",e=>{if(e.target.id=="txt")S.draft=e.target.value});
+setInterval(()=>{const c=$("clock");if(c&&S.t0)c.textContent=mmss((S.t1||Date.now())-S.t0)},1000);
 render();
 }
 </script>
